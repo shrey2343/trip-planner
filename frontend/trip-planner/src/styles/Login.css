@@ -1,0 +1,30 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.login-form {
+  border: 1px solid #ccc;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.login-form h2 {
+  margin-bottom: 15px;
+}
+
+.login-form div {
+  margin-bottom: 10px;
+}
+
+.login-form input {
+  padding: 6px;
+  margin-left: 10px;
+}
+
+.login-form button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
