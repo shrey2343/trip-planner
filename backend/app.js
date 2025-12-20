@@ -25,13 +25,34 @@ connectDB();
 const app=express();
 app.use(express.json());
 
-app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173", credentials: true }));
+// CORS configuration - support multiple origins
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://trip-planner-1-a4ae.onrender.com',
+  'https://trip-planner-ebon-tau.vercel.app'
+];
+
+app.use(cors({ 
+  origin: function(origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      console.log('Blocked by CORS:', origin);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true 
+}));
 
 // Log environment variables after dotenv loads them
 console.log('Environment check after dotenv load:');
 console.log('- RAZORPAY_KEY_ID present:', !!process.env.RAZORPAY_KEY_ID);
 console.log('- RAZORPAY_KEY_SECRET present:', !!process.env.RAZORPAY_KEY_SECRET);
-console.log('- CORS_ORIGIN:', process.env.CORS_ORIGIN || 'default (localhost:5173)');
+console.log('- CORS Allowed Origins:', allowedOrigins);
 
 // Test route to verify backend is working
 app.get('/api/test', (req, res) => {
