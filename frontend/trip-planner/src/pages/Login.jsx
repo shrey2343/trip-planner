@@ -12,33 +12,69 @@ function Login() {
   // Load Google OAuth script
   useEffect(() => {
     const loadGoogleScript = () => {
-      if (window.google) return; // Already loaded
+      // Check if already loaded
+      if (window.google?.accounts?.id) {
+        initializeGoogleSignIn();
+        return;
+      }
       
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
       script.defer = true;
-      document.head.appendChild(script);
       
       script.onload = () => {
-        window.google.accounts.id.initialize({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-          callback: handleGoogleSignIn
-        });
-        
-        window.google.accounts.id.renderButton(
-          document.getElementById('google-signin-button'),
-          { 
-            theme: 'outline', 
-            size: 'large',
-            width: 400,
-            text: 'signin_with'
-          }
-        );
+        console.log('Google script loaded successfully');
+        initializeGoogleSignIn();
       };
+      
+      script.onerror = () => {
+        console.error('Failed to load Google script');
+        setError('Failed to load Google Sign-In. Please refresh the page.');
+      };
+      
+      document.head.appendChild(script);
     };
 
-    loadGoogleScript();
+    const initializeGoogleSignIn = () => {
+      const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+      console.log('Initializing Google Sign-In with client ID:', clientId);
+      
+      if (!clientId) {
+        console.error('Google Client ID not found');
+        return;
+      }
+
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleSignIn,
+          auto_select: false,
+        });
+        
+        const buttonDiv = document.getElementById('google-signin-button');
+        if (buttonDiv) {
+          window.google.accounts.id.renderButton(
+            buttonDiv,
+            { 
+              theme: 'outline', 
+              size: 'large',
+              width: buttonDiv.offsetWidth || 400,
+              text: 'signin_with',
+              shape: 'rectangular',
+            }
+          );
+          console.log('Google button rendered successfully');
+        } else {
+          console.error('Google button div not found');
+        }
+      } catch (error) {
+        console.error('Error initializing Google Sign-In:', error);
+      }
+    };
+
+    // Small delay to ensure DOM is ready
+    setTimeout(loadGoogleScript, 100);
   }, []);
 
   const handleGoogleSignIn = async (response) => {
@@ -229,20 +265,7 @@ function Login() {
             </div>
 
             {/* Google Sign In Button */}
-            <div id="google-signin-button" className="w-full"></div>
-
-            {/* Divider */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-600"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-slate-800 text-slate-400">Or continue with</span>
-              </div>
-            </div>
-
-            {/* Google Sign In Button */}
-            <div id="google-signin-button" className="w-full"></div>
+            <div id="google-signin-button" className="w-full flex justify-center"></div>
 
             <div className="mt-6 text-center">
               <p className="text-sm text-slate-300">
